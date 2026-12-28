@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Démo privée | Ultimate Print</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#1b2022;color:#fff;font:17px/1.5 system-ui,Arial,sans-serif;padding:20px}form{width:min(400px,100%);display:grid;gap:16px}h1{font-size:30px;line-height:1.15;margin:0}p{margin:0;color:#cfdad7}label{font-weight:600;display:grid;gap:8px}input,button{font:inherit;min-height:52px;width:100%;border:0;padding:0 16px;border-radius:0}button{background:#f6d950;color:#171b1c;font-weight:700;cursor:pointer}:focus-visible{outline:3px solid #7cc4f2;outline-offset:3px}#e{color:#ffc9b8;min-height:1.5em}</style></head>
+<body><form id="f"><h1>Démo privée</h1><p>Aperçu préparé par Ultimate Print. Entrez le mot de passe reçu.</p><label>Mot de passe<input id="p" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" required autofocus></label><button id="b">Voir le site</button><p id="e" role="alert"></p></form>
+<script>
+const u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),d=fetch('site.txt').then(r=>{if(!r.ok)throw 0;return r.text()});d.catch(()=>{});
+document.getElementById('f').onsubmit=async ev=>{ev.preventDefault();const b=document.getElementById('b'),e=document.getElementById('e');b.disabled=true;b.textContent='Ouverture…';e.textContent='';
+let data;try{data=u((await d).trim())}catch(x){e.textContent='Le site ne se charge pas. Rechargez la page.';b.disabled=false;b.textContent='Voir le site';return}
+try{const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(document.getElementById('p').value.trim()),'PBKDF2',false,['deriveKey']);
+const k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:u('V4psihcTr0ffoH8h5/corQ=='),iterations:600000},m,{name:'AES-GCM',length:256},false,['decrypt']);
+const h=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u('tmNE6FN38tzzGKnh')},k,data));document.open();document.write(h);document.close()}
+catch(x){e.textContent='Mot de passe incorrect.';b.disabled=false;b.textContent='Voir le site'}}
+</script></body></html>
